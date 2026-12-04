@@ -1,25 +1,18 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { motion, useReducedMotion } from 'framer-motion';
-import { 
-  ArrowLeft, 
-  ArrowRight, 
-  Calendar, 
-  Clock, 
-  CheckCircle2, 
-  AlertCircle, 
-  HelpCircle,
+import {
+  ArrowLeft,
+  ArrowRight,
+  Calendar,
+  Clock,
   ChevronDown,
-  Building2,
-  FileCheck2,
-  ShieldCheck,
-  Sparkles,
-  ExternalLink,
   List
 } from 'lucide-react';
-import { 
-  getInsightBySlug, 
-  getRelatedInsights 
+import {
+  getInsightBySlug,
+  getRelatedInsights,
+  RELATED_ARTICLE_LINK_MAP,
+  slugifyHeading
 } from './insights-data';
 import {
   updatePageSeo,
@@ -31,33 +24,80 @@ import {
 } from './seo-utils';
 import './insights.css';
 
-export default function InsightDetailPage({ onConsultation }) {
+function isNumericCell(value) {
+  const str = String(value).trim();
+  return /^(\(?AED\s[\d,.]+\)?|\(?[\d,.]+\)?|[\d,.]+%)$/i.test(str);
+}
+
+function isSummaryRow(firstCell) {
+  const str = String(firstCell).trim().toLowerCase();
+  return (
+    str.startsWith('total ') ||
+    str.startsWith('estimated net') ||
+    str.startsWith('gross rental yield') ||
+    str.startsWith('indicative protection gap') ||
+    str.startsWith('estimated accumulated')
+  );
+}
+
+function renderInlineRelatedParagraph(text) {
+  const prefix = 'Related article: ';
+  if (!text.startsWith(prefix)) return text;
+  const rest = text.slice(prefix.length);
+  const hasTrailingDot = rest.endsWith('.');
+  const cleanTitle = (hasTrailingDot ? rest.slice(0, -1) : rest).trim();
+  const targetUrl = RELATED_ARTICLE_LINK_MAP[cleanTitle];
+  if (!targetUrl) return text;
+  return (
+    <>
+      {prefix}
+      <Link to={targetUrl} className="ins-inline-related-link">
+        {hasTrailingDot ? `${cleanTitle}.` : cleanTitle}
+      </Link>
+    </>
+  );
+}
+
+function renderListItemContent(text, inRelatedSection) {
+  if (!inRelatedSection) return text;
+  const trimmed = text.trim();
+  const targetUrl = RELATED_ARTICLE_LINK_MAP[trimmed];
+  if (!targetUrl) {
+    return <span>{text}</span>;
+  }
+  return (
+    <Link to={targetUrl} className="ins-related-list-link">
+      {text}
+    </Link>
+  );
+}
+
+export default function InsightDetailPage() {
   const { slug } = useParams();
-  const reduceMotion = useReducedMotion();
   const article = getInsightBySlug(slug);
-  const [openFaqIndex, setOpenFaqIndex] = useState(null);
+  const [activeHeadingId, setActiveHeadingId] = useState('');
+  const [mobileTocOpen, setMobileTocOpen] = useState(false);
+
+  const toc = useMemo(() => (article ? article.tableOfContents || [] : []), [article]);
 
   useEffect(() => {
     window.scrollTo(0, 0);
+    setMobileTocOpen(false);
 
     if (article) {
-      // 1. Update document head with comprehensive SEO tags
       updatePageSeo({
-        title: `${article.seoTitle || article.title} | GlowBiz Solutions`,
+        title: article.seoTitle || `${article.title} | GlowBiz Solutions`,
         description: article.seoDescription || article.excerpt,
         canonicalPath: `/insights/${article.slug}`,
         ogImage: article.featuredImage,
         ogType: 'article',
-        keywords: article.keywords || [],
         publishedTime: article.isoPublishedDate,
         modifiedTime: article.isoModifiedDate,
         section: article.category
       });
 
-      // 2. Inject Article Schema.org JSON-LD
       setJsonLd('schema-article', buildArticleSchema(article));
 
-      // 3. Inject BreadcrumbList Schema.org JSON-LD
       const breadcrumbs = [
         { name: 'Home', url: '/' },
         { name: 'Insights', url: '/insights' },
@@ -65,7 +105,6 @@ export default function InsightDetailPage({ onConsultation }) {
       ];
       setJsonLd('schema-breadcrumbs', buildBreadcrumbSchema(breadcrumbs));
 
-      // 4. Inject FAQPage Schema.org JSON-LD if FAQs exist
       if (article.faqs && article.faqs.length > 0) {
         setJsonLd('schema-faq', buildFaqSchema(article.faqs));
       } else {
@@ -80,18 +119,44 @@ export default function InsightDetailPage({ onConsultation }) {
     };
   }, [article, slug]);
 
-  const toggleFaq = index => {
-    setOpenFaqIndex(prev => (prev === index ? null : index));
+  useEffect(() => {
+    if (!toc.length) return;
+    setActiveHeadingId(toc[0].id);
+
+    const handleScroll = () => {
+      const scrollPos = window.scrollY + 140;
+      let current = toc[0].id;
+      for (const item of toc) {
+        const el = document.getElementById(item.id);
+        if (el && el.offsetTop <= scrollPos) {
+          current = item.id;
+        }
+      }
+      setActiveHeadingId(current);
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [toc]);
+
+  const handleTocClick = (event, id) => {
+    event.preventDefault();
+    const target = document.getElementById(id);
+    if (target) {
+      const top = target.getBoundingClientRect().top + window.scrollY - 104;
+      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+      setMobileTocOpen(false);
+    }
   };
 
   if (!article) {
     return (
       <main className="insight-detail-page py-32 text-center">
         <div className="ins-shell">
-          <h1 className="text-3xl font-serif text-navy mb-4">Insight Not Found</h1>
-          <p className="text-slate-600 mb-8">The insight article you are looking for does not exist or may have been relocated.</p>
+          <h1 className="text-3xl font-serif text-navy mb-4">Article Not Found</h1>
+          <p className="text-slate-600 mb-8">The article you are looking for does not exist or may have been relocated.</p>
           <Link to="/insights" className="button button-primary">
-            Return to Insights Hub
+            Return to All Articles
           </Link>
         </div>
       </main>
@@ -100,14 +165,231 @@ export default function InsightDetailPage({ onConsultation }) {
 
   const related = getRelatedInsights(article.slug, 3);
 
+  // Build grouped renderable nodes from raw blocks without altering any text or order
+  const renderArticleContent = () => {
+    const elements = [];
+    const blocks = article.blocks;
+    const seenIds = new Map();
+    let inRelatedSection = false;
+    let inDisclaimerSection = false;
+    let i = 0;
+
+    while (i < blocks.length) {
+      const block = blocks[i];
+
+      // Group consecutive list-item blocks into a semantic <ul>
+      if (block.type === 'list-item') {
+        const listItems = [];
+        while (i < blocks.length && blocks[i].type === 'list-item') {
+          listItems.push(blocks[i]);
+          i++;
+        }
+        elements.push(
+          <ul
+            key={`ul-${i}`}
+            className={inRelatedSection ? 'ins-article-related-list' : 'ins-article-list'}
+          >
+            {listItems.map((li, idx) => (
+              <li key={`li-${i}-${idx}`}>
+                {renderListItemContent(li.text, inRelatedSection)}
+              </li>
+            ))}
+          </ul>
+        );
+        continue;
+      }
+
+      if (block.type === 'heading') {
+        const trimmedLower = block.text.trim().toLowerCase();
+
+        if (trimmedLower === 'disclaimer') {
+          inRelatedSection = false;
+          inDisclaimerSection = true;
+          const disclaimerNodes = [
+            <h2 key={`h-disc-${i}`} className="ins-disclaimer-heading">
+              {block.text}
+            </h2>
+          ];
+          i++;
+          while (i < blocks.length) {
+            const nextBlock = blocks[i];
+            if (nextBlock.type === 'paragraph') {
+              disclaimerNodes.push(
+                <p key={`p-disc-${i}`} className="ins-disclaimer-text">
+                  {nextBlock.text}
+                </p>
+              );
+              i++;
+            } else {
+              break;
+            }
+          }
+          elements.push(
+            <aside key={`disc-box-${i}`} className="ins-disclaimer-box" aria-label="Disclaimer">
+              {disclaimerNodes}
+            </aside>
+          );
+          continue;
+        }
+
+        if (trimmedLower === 'related articles') {
+          inRelatedSection = true;
+          elements.push(
+            <h2 key={`h-rel-${i}`} className="ins-article-h2 ins-related-inline-heading">
+              {block.text}
+            </h2>
+          );
+          i++;
+          continue;
+        }
+
+        inRelatedSection = false;
+
+        if (block.style === 'Heading 1') {
+          const base = slugifyHeading(block.text);
+          const count = seenIds.get(base) || 0;
+          seenIds.set(base, count + 1);
+          const headingId = count === 0 ? base : `${base}-${count}`;
+          elements.push(
+            <h2 key={`h2-${i}`} id={headingId} className="ins-article-h2">
+              {block.text}
+            </h2>
+          );
+        } else {
+          elements.push(
+            <h3 key={`h3-${i}`} className="ins-article-h3">
+              {block.text}
+            </h3>
+          );
+        }
+        i++;
+        continue;
+      }
+
+      if (block.type === 'table') {
+        inRelatedSection = false;
+        const [headerRow, ...bodyRows] = block.rows;
+        elements.push(
+          <div
+            key={`tbl-${i}`}
+            className="ins-comparison-table-wrapper"
+            tabIndex={0}
+            role="region"
+            aria-label={headerRow.join(' — ')}
+          >
+            <table className="ins-comparison-table">
+              <thead>
+                <tr>
+                  {headerRow.map((cell, cIdx) => (
+                    <th
+                      key={cIdx}
+                      scope="col"
+                      className={cIdx > 0 && bodyRows.every(r => isNumericCell(r[cIdx])) ? 'ins-cell-num' : ''}
+                    >
+                      {cell}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {bodyRows.map((row, rIdx) => {
+                  const totalRow = isSummaryRow(row[0]);
+                  return (
+                    <tr key={rIdx} className={totalRow ? 'ins-table-total-row' : ''}>
+                      <th scope="row" className="font-semibold text-navy">
+                        {row[0]}
+                      </th>
+                      {row.slice(1).map((cell, cIdx) => (
+                        <td
+                          key={cIdx}
+                          className={isNumericCell(cell) ? 'ins-cell-num' : ''}
+                        >
+                          {cell}
+                        </td>
+                      ))}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        );
+        i++;
+        continue;
+      }
+
+      if (block.type === 'paragraph') {
+        const trimmedLower = block.text.trim().toLowerCase();
+
+        if (trimmedLower === 'related articles' || trimmedLower === 'related articles:') {
+          inRelatedSection = true;
+          elements.push(
+            <h2 key={`p-rel-${i}`} className="ins-article-h2 ins-related-inline-heading">
+              {block.text}
+            </h2>
+          );
+          i++;
+          continue;
+        }
+
+        if (block.text.startsWith('Disclaimer:') || inDisclaimerSection) {
+          inRelatedSection = false;
+          const discParagraphs = [];
+          while (i < blocks.length && blocks[i].type === 'paragraph') {
+            discParagraphs.push(
+              <p key={`p-disc-inline-${i}`} className="ins-disclaimer-text">
+                {blocks[i].text}
+              </p>
+            );
+            i++;
+          }
+          elements.push(
+            <aside key={`disc-inline-box-${i}`} className="ins-disclaimer-box" aria-label="Disclaimer">
+              {discParagraphs}
+            </aside>
+          );
+          continue;
+        }
+
+        if (block.style === 'FAQ Question') {
+          inRelatedSection = false;
+          elements.push(
+            <h3 key={`faq-q-${i}`} className="ins-faq-static-q">
+              {block.text}
+            </h3>
+          );
+          i++;
+          continue;
+        }
+
+        inRelatedSection = false;
+        elements.push(
+          <p
+            key={`p-${i}`}
+            className="ins-article-p"
+            style={block.text.includes('\n') ? { whiteSpace: 'pre-line' } : undefined}
+          >
+            {renderInlineRelatedParagraph(block.text)}
+          </p>
+        );
+        i++;
+        continue;
+      }
+
+      i++;
+    }
+
+    return elements;
+  };
+
   return (
     <article className="insight-detail-page" itemScope itemType="https://schema.org/Article">
-      {/* Hidden microdata for crawlers */}
       <meta itemProp="headline" content={article.title} />
       <meta itemProp="description" content={article.seoDescription || article.excerpt} />
       <meta itemProp="image" content={article.featuredImage} />
-      <meta itemProp="datePublished" content={article.isoPublishedDate || '2026-10-18T08:00:00+04:00'} />
-      <meta itemProp="dateModified" content={article.isoModifiedDate || '2026-10-22T08:00:00+04:00'} />
+      {article.isoModifiedDate && (
+        <meta itemProp="dateModified" content={article.isoModifiedDate} />
+      )}
 
       {/* Semantic Breadcrumbs */}
       <nav aria-label="Breadcrumb" className="ins-breadcrumb-nav">
@@ -115,14 +397,14 @@ export default function InsightDetailPage({ onConsultation }) {
           <ol className="ins-breadcrumb-list">
             <li>
               <Link to="/">Home</Link>
-              <span className="ins-bc-separator">/</span>
+              <span className="ins-bc-separator" aria-hidden="true">/</span>
             </li>
             <li>
               <Link to="/insights">Insights</Link>
-              <span className="ins-bc-separator">/</span>
+              <span className="ins-bc-separator" aria-hidden="true">/</span>
             </li>
             <li aria-current="page">
-              <span>{article.category}</span>
+              <span>{article.title}</span>
             </li>
           </ol>
         </div>
@@ -131,258 +413,156 @@ export default function InsightDetailPage({ onConsultation }) {
       {/* Article Header */}
       <header className="ins-detail-header-section">
         <div className="ins-shell">
-          <div className="max-w-[820px] mx-auto">
+          <div className="max-w-[920px]">
             <Link to="/insights" className="ins-back-btn">
               <ArrowLeft size={16} aria-hidden="true" />
-              <span>Back to All Insights</span>
+              <span>Back to All Articles</span>
             </Link>
 
             <div className="ins-featured-meta-row">
               <span className="ins-badge">{article.category}</span>
               <span className="ins-meta-item">
-                <Calendar size={13} aria-hidden="true" />
-                <time dateTime={article.isoPublishedDate}>{article.publishedDate}</time>
-              </span>
-              <span className="ins-meta-item">
                 <Clock size={13} aria-hidden="true" />
                 <span>{article.readingTime}</span>
               </span>
+              {article.lastUpdated && (
+                <span className="ins-meta-item">
+                  <Calendar size={13} aria-hidden="true" />
+                  <span>Last updated: {article.lastUpdated}</span>
+                </span>
+              )}
             </div>
 
-            {/* ONE single H1 per article page */}
             <h1 className="ins-article-h1" itemProp="name">
               {article.title}
             </h1>
-
-            {article.lead && (
-              <p className="ins-article-lead">
-                {article.lead}
-              </p>
-            )}
           </div>
         </div>
       </header>
 
-      {/* Main Content Area */}
-      <div className="ins-shell py-12">
-        <div className="ins-article-body-container">
-          {/* Hero Image */}
-          <div className="ins-article-hero-img-wrap">
-            <img 
-              src={article.featuredImage} 
-              alt={article.imageAlt || article.title} 
-              width="1280" 
-              height="720"
-              fetchPriority="high"
-            />
-          </div>
+      {/* Main Content Area with Sticky Desktop TOC Sidebar & Collapsible Mobile TOC */}
+      <div className="ins-shell py-10">
+        <div className="ins-article-hero-img-wrap">
+          <img
+            src={article.featuredImage}
+            alt={article.imageAlt}
+            width="1280"
+            height="720"
+            fetchPriority="high"
+          />
+        </div>
 
-          {/* Table of Contents Box (Enhances SEO & Sitelinks) */}
-          {article.tableOfContents && article.tableOfContents.length > 0 && (
-            <nav className="ins-toc-box" aria-label="Table of Contents">
-              <div className="ins-toc-header">
-                <List size={18} className="text-royal" aria-hidden="true" />
-                <span className="ins-toc-title">Strategic Outline</span>
-              </div>
-              <ul className="ins-toc-list">
-                {article.tableOfContents.map(item => (
-                  <li key={item.id}>
-                    <a href={`#${item.id}`}>{item.title}</a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          )}
-
-          {/* Formatted Article Body */}
-          <div className="ins-article-body-text" itemProp="articleBody">
-            {article.sections && article.sections.map((sec) => (
-              <section 
-                key={sec.heading} 
-                id={sec.id || undefined} 
-                className="ins-article-content-section"
-              >
-                <h2 className="ins-article-h2">{sec.heading}</h2>
-                {sec.content.map((paragraph, pIdx) => (
-                  <p key={pIdx}>{paragraph}</p>
-                ))}
-              </section>
-            ))}
-
-            {/* Semantic Comparison Table (If provided) */}
-            {article.comparisonTable && (
-              <section id={article.comparisonTable.id || "comparative-table"} className="ins-table-section">
-                <h2 className="ins-article-h2">{article.comparisonTable.title || 'Strategic Comparative Breakdown'}</h2>
-                <div className="ins-comparison-table-wrapper">
-                  <table className="ins-comparison-table">
-                    <caption>{article.comparisonTable.caption}</caption>
-                    <thead>
-                      <tr>
-                        {article.comparisonTable.headers.map((h, i) => (
-                          <th key={i} scope="col">{h}</th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {article.comparisonTable.rows.map((row, rIdx) => (
-                        <tr key={rIdx}>
-                          <th scope="row" className="font-semibold text-navy">{row[0]}</th>
-                          {row.slice(1).map((cell, cIdx) => (
-                            <td key={cIdx}>{cell}</td>
-                          ))}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </section>
-            )}
-
-            {/* Editorial Pullquote Callout Block */}
-            {article.callout && (
-              <blockquote className="ins-article-callout">
-                <p className="ins-callout-quote">“{article.callout.quote}”</p>
-                {article.callout.attribution && (
-                  <footer className="ins-callout-author">
-                    — {article.callout.attribution}
-                  </footer>
-                )}
-              </blockquote>
-            )}
-
-            {/* Related Service Cross-Link Banner */}
-            {article.relatedServicePath && (
-              <aside className="ins-service-link-card">
-                <div className="flex items-center gap-3 mb-2">
-                  <Building2 size={20} className="text-royal" aria-hidden="true" />
-                  <span className="text-xs font-bold uppercase tracking-wider text-royal">Strategic Implementation</span>
-                </div>
-                <h3 className="text-lg font-serif font-bold text-navy mb-2">
-                  Need advisory support for this strategic area?
-                </h3>
-                <p className="text-sm text-slate-600 mb-4">
-                  GlowBiz advises international founders, family offices, and investors on structuring this discipline with complete regulatory compliance.
-                </p>
-                <Link to={article.relatedServicePath} className="ins-service-link-btn">
-                  <span>Explore {article.relatedServiceLabel || 'Our Services'}</span>
-                  <ArrowRight size={15} aria-hidden="true" />
-                </Link>
-              </aside>
-            )}
-
-            {/* Strategic Considerations Box */}
-            {article.considerations && article.considerations.length > 0 && (
-              <aside className="ins-considerations-box" aria-label="Key Strategic Considerations">
-                <h3 className="ins-box-title">
-                  <AlertCircle size={18} aria-hidden="true" />
-                  Key Strategic Considerations
-                </h3>
-                <ul className="ins-considerations-list">
-                  {article.considerations.map((item, cIdx) => (
-                    <li key={cIdx}>{item}</li>
+        {/* Mobile Collapsible Table of Contents */}
+        {toc.length > 0 && (
+          <div className="ins-mobile-toc-wrap">
+            <button
+              type="button"
+              className="ins-mobile-toc-toggle"
+              onClick={() => setMobileTocOpen(prev => !prev)}
+              aria-expanded={mobileTocOpen}
+              aria-controls="mobile-toc-list"
+            >
+              <span className="flex items-center gap-2">
+                <List size={17} className="text-royal" aria-hidden="true" />
+                <span>Table of Contents</span>
+              </span>
+              <ChevronDown
+                size={18}
+                className={`transition-transform ${mobileTocOpen ? 'rotate-180' : ''}`}
+                aria-hidden="true"
+              />
+            </button>
+            {mobileTocOpen && (
+              <nav id="mobile-toc-list" className="ins-mobile-toc-nav" aria-label="Table of Contents">
+                <ul className="ins-toc-list">
+                  {toc.map(item => (
+                    <li key={item.id}>
+                      <a
+                        href={`#${item.id}`}
+                        className={activeHeadingId === item.id ? 'is-active' : ''}
+                        onClick={e => handleTocClick(e, item.id)}
+                      >
+                        {item.title}
+                      </a>
+                    </li>
                   ))}
                 </ul>
-              </aside>
+              </nav>
             )}
+          </div>
+        )}
 
-            {/* Key Takeaways Box */}
-            {article.takeaways && article.takeaways.length > 0 && (
-              <div className="ins-takeaways-box" role="region" aria-label="Strategic Takeaways">
-                <h3 className="ins-box-title">
-                  <CheckCircle2 size={18} aria-hidden="true" />
-                  Strategic Takeaways
-                </h3>
-                <ul className="ins-takeaways-list">
-                  {article.takeaways.map((item, tIdx) => (
-                    <li key={tIdx}>
-                      <CheckCircle2 size={18} aria-hidden="true" />
-                      <span>{item}</span>
+        <div className="ins-article-layout-grid">
+          <div className="ins-article-body-text" itemProp="articleBody">
+            {renderArticleContent()}
+          </div>
+
+          {toc.length > 0 && (
+            <aside className="ins-toc-sidebar" aria-label="Table of Contents">
+              <div className="ins-toc-sticky-card">
+                <div className="ins-toc-header">
+                  <List size={17} className="text-royal" aria-hidden="true" />
+                  <span className="ins-toc-title">Table of Contents</span>
+                </div>
+                <ul className="ins-toc-list">
+                  {toc.map(item => (
+                    <li key={item.id}>
+                      <a
+                        href={`#${item.id}`}
+                        className={activeHeadingId === item.id ? 'is-active' : ''}
+                        onClick={e => handleTocClick(e, item.id)}
+                      >
+                        {item.title}
+                      </a>
                     </li>
                   ))}
                 </ul>
               </div>
-            )}
-
-            {/* FAQ Accordion Section (High SEO & Rich Snippets Value) */}
-            {article.faqs && article.faqs.length > 0 && (
-              <section id="faqs" className="ins-faq-section" aria-labelledby="faq-section-heading">
-                <div className="flex items-center gap-2 mb-4">
-                  <HelpCircle size={20} className="text-royal" aria-hidden="true" />
-                  <span className="text-xs font-bold uppercase tracking-wider text-royal">Advisory Clarifications</span>
-                </div>
-                <h2 id="faq-section-heading" className="ins-article-h2 mt-0">
-                  Frequently Asked Questions
-                </h2>
-                <div className="ins-faq-list">
-                  {article.faqs.map((faq, fIdx) => {
-                    const isOpen = openFaqIndex === fIdx;
-                    return (
-                      <div key={fIdx} className="ins-faq-item">
-                        <button
-                          type="button"
-                          className="ins-faq-question-btn"
-                          onClick={() => toggleFaq(fIdx)}
-                          aria-expanded={isOpen}
-                        >
-                          <span>{faq.question}</span>
-                          <ChevronDown 
-                            size={18} 
-                            className={`transform transition-transform ${isOpen ? 'rotate-180 text-royal' : 'text-slate-400'}`} 
-                          />
-                        </button>
-                        {isOpen && (
-                          <div className="ins-faq-answer">
-                            <p>{faq.answer}</p>
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              </section>
-            )}
-          </div>
+            </aside>
+          )}
         </div>
       </div>
 
-      {/* Related Insights Section */}
+      {/* More Articles in This Knowledge Centre */}
       {related.length > 0 && (
-        <section className="ins-related-section" aria-labelledby="related-insights-heading">
+        <section className="ins-related-section" aria-labelledby="more-articles-heading">
           <div className="ins-shell">
             <div className="ins-section-header">
               <p className="ins-eyebrow">CONTINUE READING</p>
-              <h2 id="related-insights-heading" className="ins-section-heading">
-                Related Strategic Insights
+              <h2 id="more-articles-heading" className="ins-section-heading">
+                Explore More Articles
               </h2>
             </div>
 
             <div className="ins-library-grid">
               {related.map(rel => (
-                <Link 
-                  key={rel.id} 
-                  to={`/insights/${rel.slug}`} 
+                <Link
+                  key={rel.id}
+                  to={`/insights/${rel.slug}`}
                   className="ins-library-card"
                 >
                   <div className="ins-library-card-img-wrap">
-                    <img 
-                      src={rel.featuredImage} 
-                      alt={rel.imageAlt} 
-                      loading="lazy" 
+                    <img
+                      src={rel.featuredImage}
+                      alt={rel.imageAlt}
+                      loading="lazy"
+                      decoding="async"
                     />
                   </div>
                   <div className="ins-library-card-body">
                     <div className="flex items-center gap-3">
                       <span className="ins-badge">{rel.category}</span>
-                      <span className="ins-meta-item"><Clock size={12} /> {rel.readingTime}</span>
+                      <span className="ins-meta-item">
+                        <Clock size={12} aria-hidden="true" /> {rel.readingTime}
+                      </span>
                     </div>
 
                     <h3 className="ins-library-card-title">{rel.title}</h3>
                     <p className="ins-library-card-excerpt line-clamp-3">{rel.excerpt}</p>
 
                     <div className="ins-library-card-footer">
-                      <span className="ins-meta-item"><Calendar size={13} /> {rel.publishedDate}</span>
                       <span className="ins-read-link text-sm font-semibold">
-                        Read Insight <ArrowRight size={15} />
+                        Read Full Article <ArrowRight size={15} aria-hidden="true" />
                       </span>
                     </div>
                   </div>
@@ -393,60 +573,31 @@ export default function InsightDetailPage({ onConsultation }) {
         </section>
       )}
 
-      {/* Advisory Consultation CTA */}
+      {/* Website-Level Consultation CTA (Separate from original article content) */}
       <section className="ins-cta-section" aria-labelledby="detail-cta-heading">
         <picture className="ins-cta-bg-picture pointer-events-none" aria-hidden="true">
-          <img 
-            src="/insights/cta-strategy-transition.jpg" 
-            alt="Strategic master plan and advisory transition" 
-            loading="lazy" 
+          <img
+            src="/insights/cta-strategy-transition.jpg"
+            alt=""
+            loading="lazy"
           />
         </picture>
         <div className="ins-cta-wash" aria-hidden="true" />
 
         <div className="ins-shell">
           <div className="ins-cta-inner">
-            <p className="ins-cta-eyebrow">
-              FROM INSIGHT TO ACTION
-            </p>
-
             <h2 id="detail-cta-heading" className="ins-cta-title">
-              Need Clarity on Your<br />UAE Strategy?
+              Need Clarity on Your UAE Journey?
             </h2>
 
             <p className="ins-cta-body">
-              Understanding your options is the first step. GlowBiz can help you evaluate how business, banking, residency, investment and long-term planning decisions fit together.
+              Connect with GlowBiz to discuss your requirements and understand the right next steps.
             </p>
 
             <div className="ins-cta-btn-group">
-              <button 
-                type="button" 
-                onClick={onConsultation}
-                className="ins-cta-primary-btn"
-              >
-                Book a Consultation <ArrowRight size={18} aria-hidden="true" />
-              </button>
-
-              <Link to="/services" className="ins-cta-secondary-btn">
-                Explore Our Services <ArrowRight size={18} aria-hidden="true" />
+              <Link to="/contact" className="ins-cta-primary-btn">
+                Book Consultation <ArrowRight size={18} aria-hidden="true" />
               </Link>
-            </div>
-
-            <div className="ins-cta-pillars-row">
-              <span className="ins-cta-pillar-item">
-                <FileCheck2 size={16} className="text-sky-300" />
-                Information
-              </span>
-              <span className="ins-cta-pillar-divider" aria-hidden="true" />
-              <span className="ins-cta-pillar-item">
-                <ShieldCheck size={16} className="text-sky-300" />
-                Understanding
-              </span>
-              <span className="ins-cta-pillar-divider" aria-hidden="true" />
-              <span className="ins-cta-pillar-item">
-                <Sparkles size={16} className="text-sky-300" />
-                Structured Strategy
-              </span>
             </div>
           </div>
         </div>

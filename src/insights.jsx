@@ -103,7 +103,7 @@ const strategicConnectionsData = {
 
 export default function InsightsPage({ onConsultation }) {
   const reduceMotion = useReducedMotion();
-  const [selectedCategory, setSelectedCategory] = useState('All Insights');
+  const [selectedCategory, setSelectedCategory] = useState('All Articles');
   const [searchQuery, setSearchQuery] = useState('');
   const [activeStrategicNode, setActiveStrategicNode] = useState('business');
 
@@ -160,18 +160,19 @@ export default function InsightsPage({ onConsultation }) {
     };
   }, []);
 
-  // Filtered list of articles for the clean 1-by-1 organized catalogue
+  // Filtered list of articles for the clean organized catalogue
   const filteredArticles = useMemo(() => {
     return insightsArticles.filter(article => {
       const matchesCategory = 
-        selectedCategory === 'All Insights' || article.category === selectedCategory;
+        selectedCategory === 'All Articles' || article.category === selectedCategory;
       
       const query = searchQuery.trim().toLowerCase();
       const matchesSearch = 
         !query ||
         article.title.toLowerCase().includes(query) ||
         article.excerpt.toLowerCase().includes(query) ||
-        article.category.toLowerCase().includes(query);
+        article.category.toLowerCase().includes(query) ||
+        article.blocks.some(b => (b.text || '').toLowerCase().includes(query));
 
       return matchesCategory && matchesSearch;
     });
@@ -203,22 +204,6 @@ export default function InsightsPage({ onConsultation }) {
 
   return (
     <div className="insights-page">
-      {/* =================================================================
-          BLOGS HEADER & CATEGORIES NAVIGATION STRIP
-          ================================================================= */}
-      <section className="ins-blogs-header-section" aria-labelledby="blogs-main-heading">
-        <div className="ins-shell">
-          <div className="ins-blogs-header">
-            <h1 id="blogs-main-heading" className="ins-blogs-title">
-              Blogs
-            </h1>
-            <p className="ins-blogs-subtitle">
-              Explore advisory insights, guides, and strategic perspectives on UAE business setup, banking readiness, residency, and investments.
-            </p>
-          </div>
-        </div>
-      </section>
-
       {/* CLEAN TOPIC NAVIGATION STRIP */}
       <nav className="ins-categories-strip" aria-label="Insight categories filter">
         <div className="ins-shell">
@@ -251,70 +236,10 @@ export default function InsightsPage({ onConsultation }) {
       </nav>
 
       {/* =================================================================
-          SECTION 03 — ORGANIZED 1-BY-1 INSIGHTS DIRECTORY
+          ORGANIZED INSIGHTS DIRECTORY
           ================================================================= */}
-      <section id="insights-catalogue" className="ins-catalogue-section" aria-labelledby="catalogue-heading">
+      <section id="insights-catalogue" className="ins-catalogue-section" aria-label="Blog articles">
         <div className="ins-shell">
-          {/* Header & Search Toolbar */}
-          <div className="ins-catalogue-toolbar">
-            <div className="ins-catalogue-header-info">
-              <span className="ins-catalogue-badge">Advisory Knowledge Hub</span>
-              <h2 id="catalogue-heading" className="ins-catalogue-heading">
-                All Strategic Insights
-              </h2>
-              <p className="ins-catalogue-subtitle">
-                Organized guide-by-guide for comprehensive reference. Select any insight for detailed regulatory analysis, comparisons and step-by-step guidance.
-              </p>
-            </div>
-
-            <div className="ins-search-wrap">
-              <Search size={18} className="ins-search-icon" aria-hidden="true" />
-              <input 
-                type="text" 
-                value={searchQuery}
-                onChange={e => setSearchQuery(e.target.value)}
-                placeholder="Search by topic, keyword, or title..." 
-                className="ins-search-input"
-                aria-label="Search insights"
-              />
-              {searchQuery && (
-                <button 
-                  type="button" 
-                  onClick={() => setSearchQuery('')}
-                  className="ins-search-clear-btn"
-                  aria-label="Clear search query"
-                >
-                  <X size={16} />
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* Status Counter Bar */}
-          <div className="ins-catalogue-status-bar">
-            <span className="ins-status-text">
-              Showing <strong>{filteredArticles.length}</strong> {filteredArticles.length === 1 ? 'guide' : 'guides'}
-              {selectedCategory !== 'All Insights' && (
-                <> in <strong>{selectedCategory}</strong></>
-              )}
-              {searchQuery && (
-                <> matching &ldquo;<strong>{searchQuery}</strong>&rdquo;</>
-              )}
-            </span>
-
-            {(selectedCategory !== 'All Insights' || searchQuery) && (
-              <button 
-                type="button" 
-                onClick={() => {
-                  setSelectedCategory('All Insights');
-                  setSearchQuery('');
-                }}
-                className="ins-reset-filter-btn"
-              >
-                Clear Filters
-              </button>
-            )}
-          </div>
 
           {/* 3 in a row Grid Layout */}
           {filteredArticles.length > 0 ? (
@@ -331,26 +256,34 @@ export default function InsightsPage({ onConsultation }) {
                       className="ins-card-link group"
                       aria-label={`Read guide: ${article.title}`}
                     >
+                      <div className="ins-card-img-wrap">
+                        <img
+                          src={article.featuredImage}
+                          alt={article.imageAlt}
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      </div>
+
                       {/* Card Content Body */}
                       <div className="ins-card-body">
                         <div className="ins-card-meta">
                           <span className="ins-card-category-badge">{article.category}</span>
-                          {article.isSuggested && (
-                            <span className="ins-badge-suggested">Suggested</span>
-                          )}
                           <span className="ins-meta-item">
                             <Clock size={13} aria-hidden="true" />
                             {article.readingTime}
                           </span>
-                          <span className="ins-meta-item">
-                            <Calendar size={13} aria-hidden="true" />
-                            {article.publishedDate}
-                          </span>
+                          {article.lastUpdated && (
+                            <span className="ins-meta-item">
+                              <Calendar size={13} aria-hidden="true" />
+                              {article.lastUpdated}
+                            </span>
+                          )}
                         </div>
 
-                        <h3 className="ins-card-title">
+                        <h2 className="ins-card-title">
                           {article.title}
-                        </h3>
+                        </h2>
 
                         <p className="ins-card-excerpt">
                           {article.excerpt}
@@ -379,7 +312,7 @@ export default function InsightsPage({ onConsultation }) {
                 type="button" 
                 onClick={() => {
                   setSearchQuery('');
-                  setSelectedCategory('All Insights');
+                  setSelectedCategory('All Articles');
                 }}
                 className="button button-primary"
               >
@@ -387,81 +320,6 @@ export default function InsightsPage({ onConsultation }) {
               </button>
             </div>
           )}
-        </div>
-      </section>
-
-      {/* =================================================================
-          SECTION 04 — STRATEGIC PERSPECTIVES (CONNECTED NETWORK)
-          ================================================================= */}
-      <section className="ins-perspectives-section" aria-labelledby="perspectives-heading">
-        <div className="ins-shell">
-          <div className="ins-perspectives-header">
-            <motion.p {...fadeIn(0.05)} className="ins-eyebrow">STRATEGIC PERSPECTIVES</motion.p>
-            <motion.h2 {...fadeIn(0.12)} id="perspectives-heading" className="ins-section-heading">
-              Understand the Connections Behind Every Decision
-            </motion.h2>
-            <motion.p {...fadeIn(0.2)} className="ins-perspectives-lead">
-              Important UAE decisions rarely exist in isolation. Business structure can influence banking. Residency can influence long-term planning. Investment decisions can affect liquidity and family objectives.
-            </motion.p>
-          </div>
-
-          <motion.div {...fadeIn(0.25)} className="ins-network-container">
-            {/* Interactive Discipline Selector Tabs */}
-            <div className="ins-disciplines-row" role="tablist" aria-label="Select strategic discipline">
-              {Object.keys(strategicConnectionsData).map(key => {
-                const item = strategicConnectionsData[key];
-                const IconComponent = item.icon;
-                const isActive = activeStrategicNode === key;
-                return (
-                  <button
-                    key={key}
-                    role="tab"
-                    aria-selected={isActive}
-                    onClick={() => setActiveStrategicNode(key)}
-                    className={`ins-node-btn ${isActive ? 'active' : ''}`}
-                  >
-                    <div className="ins-node-icon" aria-hidden="true">
-                      <IconComponent size={20} />
-                    </div>
-                    <span className="ins-node-title">{item.shortLabel}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Strategic Connections Detail Card */}
-            {strategicConnectionsData[activeStrategicNode] && (
-              <div className="ins-connection-detail-card">
-                <h3 className="ins-detail-title">
-                  {strategicConnectionsData[activeStrategicNode].label}
-                </h3>
-                <p className="ins-detail-body">
-                  {strategicConnectionsData[activeStrategicNode].description}
-                </p>
-
-                <h4 className="text-xs font-bold tracking-wider text-royal uppercase mb-3">
-                  Interconnected Strategic Dependencies:
-                </h4>
-                <div className="ins-detail-connections-list">
-                  {strategicConnectionsData[activeStrategicNode].connections.map(conn => (
-                    <div key={conn.target} className="ins-connection-item">
-                      <ChevronRight size={16} aria-hidden="true" />
-                      <div>
-                        <strong className="block text-navy font-semibold">{conn.target}:</strong>
-                        <span>{conn.text}</span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            <div className="ins-perspectives-cta">
-              <Link to="/services" className="button button-primary">
-                Explore Our Services <ArrowRight size={18} aria-hidden="true" />
-              </Link>
-            </div>
-          </motion.div>
         </div>
       </section>
     </div>

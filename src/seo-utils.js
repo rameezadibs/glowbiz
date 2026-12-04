@@ -121,16 +121,14 @@ export function buildArticleSchema(article) {
     ? article.featuredImage 
     : `${BASE_URL}${article.featuredImage}`;
 
-  // Estimate total word count from sections
-  const totalWords = article.sections 
-    ? article.sections.reduce((acc, sec) => acc + sec.content.join(' ').split(/\s+/).length, 250)
-    : 800;
+  // Use verified word count from article data
+  const totalWords = article.wordCount || 800;
 
   // Convert reading time to ISO 8601 duration (e.g., '7 min read' -> 'PT7M')
   const minutesMatch = (article.readingTime || '').match(/\d+/);
   const duration = minutesMatch ? `PT${minutesMatch[0]}M` : 'PT6M';
 
-  return {
+  const schema = {
     '@context': 'https://schema.org',
     '@type': 'Article',
     '@id': `${fullUrl}#article`,
@@ -143,8 +141,6 @@ export function buildArticleSchema(article) {
     'headline': article.title,
     'description': article.seoDescription || article.excerpt,
     'image': [fullImageUrl],
-    'datePublished': article.isoPublishedDate || '2026-10-18T08:00:00+04:00',
-    'dateModified': article.isoModifiedDate || '2026-10-22T08:00:00+04:00',
     'mainEntityOfPage': {
       '@type': 'WebPage',
       '@id': fullUrl
@@ -153,17 +149,17 @@ export function buildArticleSchema(article) {
     'timeRequired': duration,
     'speakable': {
       '@type': 'SpeakableSpecification',
-      'cssSelector': ['.ins-article-h1', '.ins-article-lead']
+      'cssSelector': ['.ins-article-h1']
     },
     'author': {
       '@type': 'Organization',
-      'name': 'GlowBiz Solutions Advisory Practice',
+      'name': 'GlowBiz Management Consultants FZCO',
       'url': BASE_URL,
       'areaServed': 'United Arab Emirates'
     },
     'publisher': {
       '@type': 'Organization',
-      'name': 'GlowBiz Solutions',
+      'name': 'GlowBiz Management Consultants FZCO',
       'url': BASE_URL,
       'logo': {
         '@type': 'ImageObject',
@@ -181,9 +177,17 @@ export function buildArticleSchema(article) {
       }
     ],
     'articleSection': article.category,
-    'keywords': article.keywords ? article.keywords.join(', ') : article.category,
-    'inLanguage': 'en-US'
+    'inLanguage': 'en-GB'
   };
+
+  if (article.isoPublishedDate) {
+    schema.datePublished = article.isoPublishedDate;
+  }
+  if (article.isoModifiedDate) {
+    schema.dateModified = article.isoModifiedDate;
+  }
+
+  return schema;
 }
 
 /**
