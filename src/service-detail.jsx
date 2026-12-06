@@ -39,7 +39,7 @@ function Faqs({ data }) {
       <div className="sd-section sd-faq sd-shell">
         <div>
           <p className="sd-eyebrow">YOUR QUESTIONS, CONSIDERED</p>
-          <h2>{data.label}<br/><em>Frequently Asked Questions</em></h2>
+          <h2>FAQs</h2>
         </div>
         <div>
           {data.faqs.map((faq, i) => (

@@ -84,7 +84,7 @@ function Faqs() {
       <div className="bs-faq-container bs-shell">
         <header className="bs-faq-header">
           <Eyebrow>YOUR QUESTIONS, CONSIDERED</Eyebrow>
-          <h2 id="bs-faq-heading">Business Structuring<span>Frequently Asked Questions</span></h2>
+          <h2 id="bs-faq-heading">FAQs</h2>
           <p className="bs-faq-subtitle">Clear guidance on mainland, free zone, and offshore setups to help you make informed decisions.</p>
         </header>
         <div className="bs-faq-grid">

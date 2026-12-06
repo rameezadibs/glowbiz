@@ -2,9 +2,27 @@ import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ArrowRight, Building2, Box, Globe2, LayoutGrid, Settings2 } from 'lucide-react';
 import { expertiseServices } from './expertise-data';
+import { insightsArticles } from './insights-data';
 import './expertise.css';
 
 const areaIcons = [Building2, Box, Globe2, LayoutGrid, Settings2];
+
+const SERVICE_ARTICLE_SLUGS = {
+  'business-structuring': ['uae-mainland-vs-freezone', 'setting-up-a-business-in-the-uae-mistakes-to-avoid'],
+  'investment-real-estate': [
+    '10-points-to-consider-before-investing-in-real-estate-in-the-uae',
+    'buying-off-plan-in-the-uae',
+    'manage-and-maximise-real-estate-investment-returns'
+  ],
+  banking: ['uae-mortgage-guide'],
+  'golden-visa-residency': ['uae-golden-visa-eligibility-benefits'],
+  'family-protection-succession': [
+    'wills-and-family-protection-in-the-uae',
+    'life-insurance-and-financial-protection',
+    'mistakes-to-avoid-when-planning-for-your-retirement',
+    'mistakes-to-avoid-when-planning-for-your-childs-education'
+  ]
+};
 
 export function ExpertiseSection() {
   const { hash } = useLocation();
@@ -64,52 +82,67 @@ export function ExpertiseSection() {
         </div>
 
         <div className="expertise-list">
-          {expertiseServices.map(item => (
-            <article
-              key={item.id}
-              id={item.id}
-              className="expertise-service-item"
-              aria-labelledby={`expertise-title-${item.id}`}
-            >
-              <div className="expertise-service-copy">
-                <p className="expertise-label">{item.label}</p>
-                <h2 id={`expertise-title-${item.id}`} className="expertise-service-heading">
-                  {item.heading[0]} <span>{item.heading[1]}</span>
-                </h2>
+          {expertiseServices.map(item => {
+            const relatedSlugs = SERVICE_ARTICLE_SLUGS[item.id] || [];
+            const relatedArticles = relatedSlugs
+              .map(slug => insightsArticles.find(a => a.slug === slug))
+              .filter(Boolean);
+            return (
+              <article
+                key={item.id}
+                id={item.id}
+                className="expertise-service-item"
+                aria-labelledby={`expertise-title-${item.id}`}
+              >
+                <div className="expertise-service-copy">
+                  <p className="expertise-label">{item.label}</p>
+                  <h2 id={`expertise-title-${item.id}`} className="expertise-service-heading">
+                    {item.heading[0]} <span>{item.heading[1]}</span>
+                  </h2>
 
-                <div className="expertise-service-description">
-                  {item.paragraphs.map(text => (
-                    <p key={text}>{text}</p>
-                  ))}
+                  <div className="expertise-service-description">
+                    {item.paragraphs.map(text => (
+                      <p key={text}>{text}</p>
+                    ))}
+                  </div>
+
+                  <div className="expertise-areas">
+                    <p className="expertise-label">KEY AREAS INCLUDE</p>
+                    <ul>
+                      {item.areas.map((area, areaIndex) => {
+                        const Icon = areaIcons[areaIndex % areaIcons.length];
+                        return (
+                          <li key={area}>
+                            <span className="expertise-icon">
+                              <Icon size={22} strokeWidth={1.4} aria-hidden="true" />
+                            </span>
+                            <span>{area}</span>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+
+                  {relatedArticles.length > 0 && (
+                    <div className="expertise-related-articles">
+                      <p className="expertise-label">RELEVANT ARTICLES</p>
+                      <ul className="expertise-related-links">
+                        {relatedArticles.map(article => (
+                          <li key={article.slug}>
+                            <Link to={`/insights/${article.slug}`}>{article.title}</Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  <Link className="expertise-cta" to={`/services/${item.id}`}>
+                    Learn More<ArrowRight size={18} aria-hidden="true" />
+                  </Link>
                 </div>
-
-                <div className="expertise-areas">
-                  <p className="expertise-label">KEY AREAS INCLUDE</p>
-                  <ul>
-                    {item.areas.map((area, areaIndex) => {
-                      const Icon = areaIcons[areaIndex % areaIcons.length];
-                      return (
-                        <li key={area}>
-                          <span className="expertise-icon">
-                            <Icon size={22} strokeWidth={1.4} aria-hidden="true" />
-                          </span>
-                          <span>{area}</span>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-
-                <Link className="expertise-cta" to={`/services/${item.id}`}>
-                  Learn More<ArrowRight size={18} aria-hidden="true" />
-                </Link>
-              </div>
-
-              <div className="expertise-service-media">
-                <img src={item.image} alt={item.alt} loading="lazy" decoding="async" />
-              </div>
-            </article>
-          ))}
+              </article>
+            );
+          })}
         </div>
       </div>
     </section>

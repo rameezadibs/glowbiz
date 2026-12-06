@@ -256,15 +256,6 @@ export default function InsightsPage({ onConsultation }) {
                       className="ins-card-link group"
                       aria-label={`Read guide: ${article.title}`}
                     >
-                      <div className="ins-card-img-wrap">
-                        <img
-                          src={article.featuredImage}
-                          alt={article.imageAlt}
-                          loading="lazy"
-                          decoding="async"
-                        />
-                      </div>
-
                       {/* Card Content Body */}
                       <div className="ins-card-body">
                         <div className="ins-card-meta">
@@ -291,7 +282,7 @@ export default function InsightsPage({ onConsultation }) {
 
                         <div className="ins-card-footer">
                           <span className="ins-card-read-btn">
-                            <span>Read Full Article</span>
+                            <span>Read More</span>
                             <ArrowRight size={16} aria-hidden="true" />
                           </span>
                         </div>

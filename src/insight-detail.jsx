@@ -277,7 +277,7 @@ export default function InsightDetailPage() {
             role="region"
             aria-label={headerRow.join(' — ')}
           >
-            <table className="ins-comparison-table">
+            <table className={`ins-comparison-table ${headerRow.length <= 2 ? 'ins-table-cols-2' : 'ins-table-cols-3'}`}>
               <thead>
                 <tr>
                   {headerRow.map((cell, cIdx) => (
@@ -442,16 +442,6 @@ export default function InsightDetailPage() {
 
       {/* Main Content Area with Sticky Desktop TOC Sidebar & Collapsible Mobile TOC */}
       <div className="ins-shell py-10">
-        <div className="ins-article-hero-img-wrap">
-          <img
-            src={article.featuredImage}
-            alt={article.imageAlt}
-            width="1280"
-            height="720"
-            fetchPriority="high"
-          />
-        </div>
-
         {/* Mobile Collapsible Table of Contents */}
         {toc.length > 0 && (
           <div className="ins-mobile-toc-wrap">
@@ -523,14 +513,14 @@ export default function InsightDetailPage() {
         </div>
       </div>
 
-      {/* More Articles in This Knowledge Centre */}
+      {/* Related Articles at End of Article */}
       {related.length > 0 && (
         <section className="ins-related-section" aria-labelledby="more-articles-heading">
           <div className="ins-shell">
             <div className="ins-section-header">
               <p className="ins-eyebrow">CONTINUE READING</p>
               <h2 id="more-articles-heading" className="ins-section-heading">
-                Explore More Articles
+                Related Articles
               </h2>
             </div>
 
@@ -541,14 +531,6 @@ export default function InsightDetailPage() {
                   to={`/insights/${rel.slug}`}
                   className="ins-library-card"
                 >
-                  <div className="ins-library-card-img-wrap">
-                    <img
-                      src={rel.featuredImage}
-                      alt={rel.imageAlt}
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </div>
                   <div className="ins-library-card-body">
                     <div className="flex items-center gap-3">
                       <span className="ins-badge">{rel.category}</span>
@@ -562,7 +544,7 @@ export default function InsightDetailPage() {
 
                     <div className="ins-library-card-footer">
                       <span className="ins-read-link text-sm font-semibold">
-                        Read Full Article <ArrowRight size={15} aria-hidden="true" />
+                        Read More <ArrowRight size={15} aria-hidden="true" />
                       </span>
                     </div>
                   </div>

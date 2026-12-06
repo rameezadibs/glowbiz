@@ -1,7 +1,7 @@
 .expertise-section {
   position: relative;
   background: #f3f8fd;
-  padding: clamp(48px, 5vw, 80px) 5% clamp(64px, 6vw, 96px);
+  padding: clamp(32px, 3.5vw, 52px) 5% clamp(44px, 4.5vw, 68px);
   color: #0b1935;
 }
 
@@ -15,17 +15,17 @@
 }
 
 .expertise-intro .strategy-eyebrow {
-  margin-bottom: 20px;
+  margin-bottom: 14px;
   font-size: clamp(11px, .83vw, 15px);
 }
 
 .expertise-lead {
   max-width: 780px;
   font-family: 'DM Sans', sans-serif;
-  font-size: clamp(15.5px, 1.12vw, 19px);
-  line-height: 1.6;
+  font-size: clamp(15px, 1.08vw, 18px);
+  line-height: 1.55;
   color: #536b85;
-  margin: 0 0 28px;
+  margin: 0 0 20px;
 }
 
 /* Top Same-Page Anchor Navigation Links */
@@ -33,9 +33,9 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 14px 32px;
-  margin: 0 0 48px;
-  padding-bottom: 28px;
+  gap: 10px 26px;
+  margin: 0 0 32px;
+  padding-bottom: 20px;
   border-bottom: 1px solid #d4e3f2;
 }
 
@@ -63,15 +63,13 @@
 .expertise-list {
   display: flex;
   flex-direction: column;
-  gap: clamp(48px, 5.5vw, 76px);
+  gap: clamp(32px, 3.8vw, 48px);
 }
 
 .expertise-service-item {
-  display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
-  gap: clamp(28px, 4.5vw, 64px);
-  align-items: center;
-  padding-bottom: clamp(44px, 5vw, 68px);
+  display: block;
+  max-width: 860px;
+  padding-bottom: clamp(30px, 3.5vw, 44px);
   border-bottom: 1px solid #d9e6f3;
   scroll-margin-top: 96px;
 }
@@ -97,9 +95,9 @@
 }
 
 .expertise-service-heading {
-  font: 750 clamp(28px, 2.4vw, 44px)/1.12 'Outfit', sans-serif;
+  font: 750 clamp(26px, 2.2vw, 38px)/1.14 'Outfit', sans-serif;
   letter-spacing: -.03em;
-  margin: 0 0 18px;
+  margin: 0 0 12px;
   color: #142f55;
 }
 
@@ -114,19 +112,19 @@
   height: 2px;
   background: #124a9d;
   display: block;
-  margin-top: 14px;
+  margin-top: 10px;
 }
 
 .expertise-service-description {
   font-family: 'DM Sans', sans-serif;
   color: #536b85;
-  font-size: clamp(15px, 1.02vw, 17.5px);
-  line-height: 1.65;
-  margin-bottom: 24px;
+  font-size: clamp(14.5px, 1vw, 16.5px);
+  line-height: 1.6;
+  margin-bottom: 18px;
 }
 
 .expertise-service-description p {
-  margin: 0 0 14px;
+  margin: 0 0 10px;
 }
 
 .expertise-service-description p:last-child {
@@ -134,8 +132,8 @@
 }
 
 .expertise-areas {
-  margin-top: 24px;
-  margin-bottom: 28px;
+  margin-top: 18px;
+  margin-bottom: 20px;
 }
 
 .expertise-areas .expertise-label {
@@ -171,6 +169,37 @@
   color: #124a9d;
   border: 1px solid #c9e0fa;
   background: #eff7ff;
+}
+
+.expertise-related-articles {
+  margin: 0 0 28px;
+  padding-top: 20px;
+  border-top: 1px solid #dde9f5;
+}
+
+.expertise-related-links {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.expertise-related-links a {
+  color: #124a9d;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgba(18, 74, 157, 0.35);
+  text-underline-offset: 4px;
+  transition: color 0.2s ease, text-decoration-color 0.2s ease;
+}
+
+.expertise-related-links a:hover {
+  color: #0b3370;
+  text-decoration-color: #124a9d;
 }
 
 .expertise-cta {
@@ -242,15 +271,15 @@ body:has(.expertise-detail) .site-header:not(.scrolled) .nav-link:not(.active) {
 
 @media (max-width: 640px) {
   .expertise-section {
-    padding: 36px 6% 52px;
+    padding: 28px 5% 36px;
   }
 
   .expertise-anchor-nav {
     flex-direction: column;
     align-items: flex-start;
-    gap: 12px;
-    margin-bottom: 36px;
-    padding-bottom: 24px;
+    gap: 10px;
+    margin-bottom: 26px;
+    padding-bottom: 18px;
   }
 
   .expertise-anchor-link {

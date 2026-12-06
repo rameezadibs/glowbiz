@@ -2,9 +2,10 @@ import ServiceDetailPage, { detailPages } from './service-detail';
 import React, { useRef, useState, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { motion, AnimatePresence, MotionConfig, useReducedMotion } from 'framer-motion';
-import { ArrowRight, ChevronRight, Menu, X, Download, MapPin, Mail, Phone, ShieldCheck, Clock, Building2 } from 'lucide-react';
+import { ArrowRight, ChevronRight, ChevronDown, Menu, X, Download, MapPin, Mail, Phone, ShieldCheck, Clock, Building2 } from 'lucide-react';
 import { BrowserRouter, Routes, Route, Link, useLocation, useNavigate } from 'react-router-dom';
 import { ExpertiseSection } from './expertise';
+import { expertiseServices } from './expertise-data';
 import BusinessStructuringPage from './business-structuring';
 import WhyGlowBizPage from './why-glowbiz';
 import { ServicesSection, ServicePage, ServicesHero } from './services';
@@ -29,6 +30,8 @@ function Header({ onOpen }) {
   const location = useLocation();
   const route = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [servicesDropdownOpen, setServicesDropdownOpen] = useState(false);
+  const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -51,19 +54,44 @@ function Header({ onOpen }) {
   }, [menuOpen]);
 
   useEffect(() => {
-    const close = e => { if (e.key === 'Escape') setMenuOpen(false); };
+    const close = e => {
+      if (e.key === 'Escape') {
+        setMenuOpen(false);
+        setServicesDropdownOpen(false);
+      }
+    };
     window.addEventListener('keydown', close);
     return () => window.removeEventListener('keydown', close);
   }, []);
 
   const navigate = page => {
     setMenuOpen(false);
+    setServicesDropdownOpen(false);
     if (page === 'Home') route('/');
     else if (page === 'Contact') route('/contact');
     else if (page === 'Why GlowBiz') route('/why-glowbiz');
     else if (page === 'Services') route('/services');
     else if (page === 'Insights') route('/insights');
     else onOpen(page);
+  };
+
+  const navigateToServiceSection = id => {
+    setMenuOpen(false);
+    setServicesDropdownOpen(false);
+    if (location.pathname === '/services') {
+      const target = document.getElementById(id);
+      if (target) {
+        const header = document.querySelector('.site-header');
+        const headerHeight = header ? header.getBoundingClientRect().height : 78;
+        const top = target.getBoundingClientRect().top + window.scrollY - (Math.max(headerHeight, 68) + 24);
+        window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+      }
+      if (window.history?.replaceState) {
+        window.history.replaceState(null, '', `#${id}`);
+      }
+    } else {
+      route(`/services#${id}`);
+    }
   };
 
   const navItems = ['Home', 'Services', 'Why GlowBiz', 'Insights', 'Contact'];
@@ -88,6 +116,47 @@ function Header({ onOpen }) {
                 : page === 'Contact'
                 ? location.pathname === '/contact'
                 : false;
+              if (page === 'Services') {
+                return (
+                  <div
+                    key={page}
+                    className="nav-dropdown-wrap"
+                    onMouseEnter={() => setServicesDropdownOpen(true)}
+                    onMouseLeave={() => setServicesDropdownOpen(false)}
+                  >
+                    <button
+                      onClick={() => navigate('Services')}
+                      className={`nav-link nav-dropdown-trigger ${active ? 'active' : ''}`}
+                      aria-current={active ? 'page' : undefined}
+                      aria-expanded={servicesDropdownOpen}
+                      aria-haspopup="true"
+                    >
+                      <span>{page}</span>
+                      <ChevronDown
+                        size={15}
+                        className={`nav-dropdown-chevron ${servicesDropdownOpen ? 'is-open' : ''}`}
+                        aria-hidden="true"
+                      />
+                    </button>
+
+                    {servicesDropdownOpen && (
+                      <div className="nav-dropdown-menu" role="menu" aria-label="Services">
+                        {expertiseServices.map(service => (
+                          <button
+                            key={service.id}
+                            type="button"
+                            role="menuitem"
+                            className="nav-dropdown-item"
+                            onClick={() => navigateToServiceSection(service.id)}
+                          >
+                            {service.title}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              }
               return (
                 <button
                   key={page}
@@ -157,6 +226,56 @@ function Header({ onOpen }) {
                   : page === 'Contact'
                   ? location.pathname === '/contact'
                   : false;
+                if (page === 'Services') {
+                  return (
+                    <motion.div
+                      key={page}
+                      initial={{ opacity: 0, x: -30 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: 0.08 + idx * 0.05, duration: 0.35 }}
+                      className="space-y-1"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setMobileServicesOpen(prev => !prev)}
+                        aria-expanded={mobileServicesOpen}
+                        className={`group w-full flex items-center justify-between py-3.5 px-4 rounded-2xl transition-all ${
+                          active ? 'bg-sky-50 text-royal font-bold' : 'text-slate-800 hover:bg-slate-50'
+                        }`}
+                      >
+                        <div className="flex items-center gap-4">
+                          <span className="text-2xl sm:text-3xl font-semibold tracking-tight">{page}</span>
+                        </div>
+                        <ChevronDown
+                          size={22}
+                          className={`transition-transform ${mobileServicesOpen ? 'rotate-180 text-royal' : 'text-slate-400'}`}
+                        />
+                      </button>
+
+                      {mobileServicesOpen && (
+                        <div className="pl-4 pr-2 pb-2 space-y-1">
+                          <button
+                            type="button"
+                            onClick={() => navigate('Services')}
+                            className="w-full text-left py-2 px-4 rounded-xl text-sm font-semibold text-royal hover:bg-sky-50 transition-colors"
+                          >
+                            All Services
+                          </button>
+                          {expertiseServices.map(service => (
+                            <button
+                              key={service.id}
+                              type="button"
+                              onClick={() => navigateToServiceSection(service.id)}
+                              className="w-full text-left py-2.5 px-4 rounded-xl text-base font-medium text-slate-700 hover:bg-sky-50 hover:text-royal transition-colors"
+                            >
+                              {service.title}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </motion.div>
+                  );
+                }
                 return (
                   <motion.button
                     key={page}
@@ -290,26 +409,26 @@ function CtaSection({
 function Footer({ onOpen }) {
   return (
     <footer className="site-footer relative">
-      <div className="footer-top max-w-7xl mx-auto px-6 py-16">
-        <div className="footer-grid grid grid-cols-1 min-[600px]:grid-cols-2 min-[1100px]:grid-cols-5 gap-10">
-          <div className="footer-col footer-brand-col min-[1100px]:col-span-2">
-            <Link to="/" className="brand-logo-link shrink-0 mb-5 block" aria-label="GlowBiz Solutions home">
+      <div className="footer-top max-w-7xl mx-auto px-5 sm:px-6 py-8 sm:py-11">
+        <div className="footer-grid grid grid-cols-2 min-[1100px]:grid-cols-5 gap-6 sm:gap-8">
+          <div className="footer-col footer-brand-col col-span-2">
+            <Link to="/" className="brand-logo-link shrink-0 mb-3.5 block" aria-label="GlowBiz Solutions home">
               <img src="/logo.png" alt="GlowBiz Solutions" className="brand-logo-img" />
             </Link>
-            <p className="footer-brand-desc max-w-md text-slate-600 text-sm leading-relaxed mb-6">
-              GlowBiz Solutions provides premier strategic business establishment, corporate banking, tax compliance, and residency advisory for entrepreneurs, investors, and global families in the UAE.
+            <p className="footer-brand-desc max-w-md text-slate-600 text-sm leading-relaxed mb-4">
+              GlowBiz Management Consultants FZCO provides strategic business establishment, corporate banking, tax compliance, and residency advisory for entrepreneurs, investors, and global families in the UAE.
             </p>
-            <div className="footer-contact-info space-y-2.5 text-sm text-slate-600">
-              <p className="flex items-start gap-3">
-                <MapPin size={17} className="text-royal shrink-0 mt-0.5" />
+            <div className="footer-contact-info space-y-1.5 text-sm text-slate-600">
+              <p className="flex items-start gap-2.5">
+                <MapPin size={16} className="text-royal shrink-0 mt-0.5" />
                 <span>Office 908, International Business Tower, Al Amal Street, Business Bay, Dubai, UAE</span>
               </p>
-              <p className="flex items-center gap-3">
-                <Mail size={17} className="text-royal shrink-0" />
+              <p className="flex items-center gap-2.5">
+                <Mail size={16} className="text-royal shrink-0" />
                 <a href="mailto:info@glowbiz.ae" className="hover:text-royal transition">info@glowbiz.ae</a>
               </p>
-              <p className="flex items-center gap-3">
-                <Phone size={17} className="text-royal shrink-0" />
+              <p className="flex items-center gap-2.5">
+                <Phone size={16} className="text-royal shrink-0" />
                 <a href="tel:+971585515130" className="hover:text-royal transition">0585515130</a>
                 <span className="text-slate-400 text-xs">(+971 58 551 5130)</span>
               </p>
@@ -317,8 +436,8 @@ function Footer({ onOpen }) {
           </div>
 
           <div className="footer-col">
-            <h4 className="footer-title text-navy font-bold text-sm tracking-wider uppercase mb-4">Core Services</h4>
-            <ul className="footer-links space-y-2.5 text-sm text-slate-600">
+            <h4 className="footer-title text-navy font-bold text-xs sm:text-sm tracking-wider uppercase mb-2.5 sm:mb-3.5">Core Services</h4>
+            <ul className="footer-links space-y-1.5 sm:space-y-2 text-xs sm:text-sm text-slate-600">
               <li><Link to="/services/business-structuring" className="hover:text-royal transition">UAE Business Setup</Link></li>
               <li><Link to="/services/investment-real-estate" className="hover:text-royal transition">Investment & Real Estate</Link></li>
               <li><Link to="/services/banking-financial-structuring" className="hover:text-royal transition">Banking & Financial Structuring</Link></li>
@@ -328,8 +447,8 @@ function Footer({ onOpen }) {
           </div>
 
           <div className="footer-col">
-            <h4 className="footer-title text-navy font-bold text-sm tracking-wider uppercase mb-4">Navigation</h4>
-            <ul className="footer-links space-y-2.5 text-sm text-slate-600">
+            <h4 className="footer-title text-navy font-bold text-xs sm:text-sm tracking-wider uppercase mb-2.5 sm:mb-3.5">Navigation</h4>
+            <ul className="footer-links space-y-1.5 sm:space-y-2 text-xs sm:text-sm text-slate-600">
               <li><Link to="/" className="hover:text-royal transition">Home</Link></li>
               <li><Link to="/services" className="hover:text-royal transition">Services</Link></li>
               <li><Link to="/why-glowbiz" className="hover:text-royal transition text-left">Why GlowBiz</Link></li>
@@ -338,9 +457,9 @@ function Footer({ onOpen }) {
             </ul>
           </div>
 
-          <div className="footer-col">
-            <h4 className="footer-title text-navy font-bold text-sm tracking-wider uppercase mb-4">Governance</h4>
-            <ul className="footer-links space-y-2.5 text-sm text-slate-600">
+          <div className="footer-col col-span-2 min-[1100px]:col-span-1">
+            <h4 className="footer-title text-navy font-bold text-xs sm:text-sm tracking-wider uppercase mb-2.5 sm:mb-3.5">Governance</h4>
+            <ul className="footer-links flex flex-wrap gap-x-5 gap-y-1.5 min-[1100px]:block min-[1100px]:space-y-2 text-xs sm:text-sm text-slate-600">
               <li><span className="cursor-pointer hover:text-royal transition" onClick={() => onOpen('Why GlowBiz')}>Privacy Policy</span></li>
               <li><span className="cursor-pointer hover:text-royal transition" onClick={() => onOpen('Why GlowBiz')}>Terms of Service</span></li>
               <li><span className="cursor-pointer hover:text-royal transition" onClick={() => onOpen('Why GlowBiz')}>Regulatory Disclosures</span></li>
@@ -350,9 +469,9 @@ function Footer({ onOpen }) {
         </div>
       </div>
 
-      <div className="footer-bottom border-t border-slate-200 py-6 px-6">
-        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500">
-          <p>© {new Date().getFullYear()} GlowBiz Solutions. All rights reserved.</p>
+      <div className="footer-bottom border-t border-slate-200 py-4 px-5 sm:px-6">
+        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 sm:gap-4 text-xs text-slate-500">
+          <p>© {new Date().getFullYear()} GlowBiz Management Consultants FZCO. All rights reserved.</p>
           <p className="flex items-center gap-1">Designed with precision for global clients in the UAE</p>
         </div>
       </div>

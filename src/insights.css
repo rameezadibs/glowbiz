@@ -283,14 +283,18 @@ body:has(.insight-detail-page) .site-header:not(.scrolled) .header-actions .menu
    ===================================================================== */
 .ins-categories-strip {
   position: sticky;
-  top: 78px;
+  top: 66px;
   z-index: 30;
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: #ffffff;
   border-bottom: 1px solid var(--ins-border);
   padding: 10px 0;
   transition: top 0.3s ease;
+}
+
+@media (max-width: 960px) {
+  .ins-categories-strip {
+    top: 68px;
+  }
 }
 
 .ins-categories-inner {
@@ -493,7 +497,7 @@ body:has(.insight-detail-page) .site-header:not(.scrolled) .header-actions .menu
    SECTION 03 — ORGANIZED 1-BY-1 INSIGHTS CATALOGUE (LINEAR DIRECTORY)
    ===================================================================== */
 .ins-catalogue-section {
-  padding: clamp(32px, 4vw, 56px) 0 clamp(40px, 5vw, 64px);
+  padding: clamp(20px, 2.5vw, 32px) 0 clamp(28px, 3.5vw, 44px);
   background: #fbfdff;
   border-bottom: 1px solid var(--ins-border);
 }
@@ -1336,8 +1340,8 @@ body:has(.insight-detail-page) .site-header:not(.scrolled) .header-actions .menu
    ARTICLE DETAIL PAGE ARCHITECTURE (/insights/:slug)
    ===================================================================== */
 .ins-detail-header-section {
-  padding-top: clamp(32px, 4vw, 48px);
-  padding-bottom: 40px;
+  padding-top: clamp(24px, 3vw, 34px);
+  padding-bottom: 26px;
   background: linear-gradient(180deg, #f7fafe 0%, #ffffff 100%);
   border-bottom: 1px solid var(--ins-border-light);
 }
@@ -1839,31 +1843,31 @@ body:has(.insight-detail-page) .site-header:not(.scrolled) .header-actions .menu
 
 .ins-article-h3 {
   font-family: var(--ins-serif);
-  font-size: clamp(1.18rem, 1.5vw, 1.38rem);
+  font-size: clamp(1.15rem, 1.45vw, 1.32rem);
   font-weight: 700;
   color: var(--ins-navy);
-  margin: 28px 0 12px;
+  margin: 22px 0 10px;
   line-height: 1.3;
 }
 
 .ins-article-p {
-  font-size: 16.5px;
-  line-height: 1.75;
+  font-size: 16px;
+  line-height: 1.68;
   color: #334e6d;
-  margin: 0 0 18px;
+  margin: 0 0 14px;
 }
 
 .ins-article-list {
-  margin: 10px 0 22px;
+  margin: 8px 0 16px;
   padding-left: 22px;
   list-style: disc;
   color: #334e6d;
 }
 
 .ins-article-list li {
-  font-size: 16px;
-  line-height: 1.7;
-  margin-bottom: 8px;
+  font-size: 15.5px;
+  line-height: 1.6;
+  margin-bottom: 6px;
 }
 
 .ins-article-related-list {
@@ -1979,9 +1983,26 @@ body:has(.insight-detail-page) .site-header:not(.scrolled) .header-actions .menu
 .ins-comparison-table {
   width: 100%;
   border-collapse: collapse;
-  min-width: 480px;
   font-size: 14.5px;
   line-height: 1.55;
+}
+
+.ins-comparison-table.ins-table-cols-3 {
+  min-width: 520px;
+}
+
+@media (max-width: 640px) {
+  .ins-comparison-table {
+    font-size: 13.5px;
+  }
+  .ins-comparison-table.ins-table-cols-2 {
+    min-width: 100%;
+  }
+  .ins-comparison-table thead th,
+  .ins-comparison-table tbody th,
+  .ins-comparison-table tbody td {
+    padding: 10px 12px;
+  }
 }
 
 .ins-comparison-table thead th {
@@ -2021,8 +2042,8 @@ body:has(.insight-detail-page) .site-header:not(.scrolled) .header-actions .menu
 
 /* Always-Visible Disclaimer Box */
 .ins-disclaimer-box {
-  margin: 36px 0 12px;
-  padding: 22px 24px;
+  margin: 24px 0 8px;
+  padding: 18px 20px;
   background: #f1f6fc;
   border: 1px solid var(--ins-border);
   border-left: 4px solid var(--ins-royal);
