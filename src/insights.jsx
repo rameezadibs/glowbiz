@@ -316,3 +316,67 @@ export default function InsightsPage({ onConsultation }) {
     </div>
   );
 }
+
+const HOMEPAGE_FEATURED_SLUGS = [
+  '10-points-to-consider-before-investing-in-real-estate-in-the-uae',
+  'uae-mainland-vs-freezone',
+  'uae-golden-visa-eligibility-benefits'
+];
+
+export function FeaturedArticlesSection() {
+  const featured = HOMEPAGE_FEATURED_SLUGS
+    .map(slug => insightsArticles.find(a => a.slug === slug))
+    .filter(Boolean);
+
+  if (featured.length === 0) return null;
+
+  return (
+    <section className="ins-home-featured-section" aria-labelledby="home-featured-articles-heading">
+      <div className="ins-shell">
+        <div className="ins-home-featured-header">
+          <div>
+            <p className="ins-eyebrow">FEATURED INSIGHTS</p>
+            <h2 id="home-featured-articles-heading" className="ins-section-heading">
+              Featured Articles
+            </h2>
+          </div>
+          <Link to="/insights" className="ins-home-view-all">
+            View All Articles <ArrowRight size={16} aria-hidden="true" />
+          </Link>
+        </div>
+
+        <div className="ins-grid">
+          {featured.map(article => (
+            <article key={article.id} className="ins-card-item">
+              <Link
+                to={`/insights/${article.slug}`}
+                className="ins-card-link group"
+                aria-label={`Read article: ${article.title}`}
+              >
+                <div className="ins-card-body">
+                  <div className="ins-card-meta">
+                    <span className="ins-card-category-badge">{article.category}</span>
+                    <span className="ins-meta-item">
+                      <Clock size={13} aria-hidden="true" />
+                      {article.readingTime}
+                    </span>
+                  </div>
+
+                  <h3 className="ins-card-title">{article.title}</h3>
+                  <p className="ins-card-excerpt">{article.excerpt}</p>
+
+                  <div className="ins-card-footer">
+                    <span className="ins-card-read-btn">
+                      <span>Read More</span>
+                      <ArrowRight size={16} aria-hidden="true" />
+                    </span>
+                  </div>
+                </div>
+              </Link>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

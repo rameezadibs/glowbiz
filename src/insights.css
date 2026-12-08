@@ -2068,3 +2068,40 @@ body:has(.insight-detail-page) .site-header:not(.scrolled) .header-actions .menu
 .ins-disclaimer-text:last-child {
   margin-bottom: 0;
 }
+
+/* Homepage Featured Articles Section */
+.ins-home-featured-section {
+  background: #f6f9fc;
+  padding: clamp(36px, 4.5vw, 60px) 0;
+  border-top: 1px solid var(--ins-border-light);
+}
+
+.ins-home-featured-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.ins-home-view-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #124a9d;
+  font-family: var(--ins-sans);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  padding: 8px 16px;
+  border-radius: 9999px;
+  background: #eaf3fc;
+  border: 1px solid rgba(18, 74, 157, 0.16);
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.ins-home-view-all:hover {
+  background: #124a9d;
+  color: #ffffff;
+}

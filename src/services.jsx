@@ -9,8 +9,8 @@ export const services = [
   {
     id: 'uae-business-setup',
     number: '01',
-    title: 'UAE Business Setup',
-    lines: ['UAE Business', 'Setup'],
+    title: 'UAE Business Setup & Structuring',
+    lines: ['UAE Business Setup', '& Structuring'],
     icon: Building2,
     image: 'compliance',
     alt: 'Executive signing business establishment documentation overlooking Dubai skyline',

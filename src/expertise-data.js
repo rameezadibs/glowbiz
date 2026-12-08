@@ -1,6 +1,6 @@
 export const expertiseServices = [
   {
-    id: 'business-structuring', title: 'Business Structuring', label: 'BUSINESS STRUCTURING',
+    id: 'business-structuring', title: 'UAE Business Setup & Structuring', label: 'UAE BUSINESS SETUP & STRUCTURING',
     heading: ['Build the Right', 'Foundation in the UAE.'],
     paragraphs: ['Establishing a business in the UAE requires careful consideration of jurisdiction, ownership structure, licensing requirements, and long-term operational plans.', 'GlowBiz advises clients on selecting the most appropriate business structure and coordinates implementation with relevant authorities and service providers.'],
     areas: ['Mainland company structuring guidance', 'Free zone company structuring', 'Offshore company structures', 'Business activity structuring', 'Licensing strategy and jurisdiction selection'],
@@ -14,7 +14,7 @@ export const expertiseServices = [
     image: '/services/4.png', alt: 'Waterfront Dubai property with investment plans and a globe.'
   },
   {
-    id: 'banking', title: 'Banking', label: 'BANKING',
+    id: 'banking', title: 'Banking & Financial Structuring', label: 'BANKING & FINANCIAL STRUCTURING',
     heading: ['Prepare for UAE Banking', 'with Greater Clarity.'],
     paragraphs: ['Opening a bank account in the UAE requires preparation, documentation planning, and an understanding of banking expectations.', 'GlowBiz helps clients position their profile effectively and prepare for banking processes before approaching financial institutions.'],
     areas: ['Banking readiness guidance', 'KYC preparation and documentation review', 'Structuring support for international shareholders', 'Strategic preparation for banking applications'],

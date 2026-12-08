@@ -38,7 +38,6 @@ function Faqs({ data }) {
       {hasWaves && <ProcessWaves />}
       <div className="sd-section sd-faq sd-shell">
         <div>
-          <p className="sd-eyebrow">YOUR QUESTIONS, CONSIDERED</p>
           <h2>FAQs</h2>
         </div>
         <div>

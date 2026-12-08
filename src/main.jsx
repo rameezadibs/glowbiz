@@ -11,7 +11,7 @@ import WhyGlowBizPage from './why-glowbiz';
 import { ServicesSection, ServicePage, ServicesHero } from './services';
 import ContactPage from './contact';
 import ProcessSection from './process';
-import InsightsPage from './insights';
+import InsightsPage, { FeaturedArticlesSection } from './insights';
 import InsightDetailPage from './insight-detail';
 import './styles.css';
 
@@ -78,20 +78,7 @@ function Header({ onOpen }) {
   const navigateToServiceSection = id => {
     setMenuOpen(false);
     setServicesDropdownOpen(false);
-    if (location.pathname === '/services') {
-      const target = document.getElementById(id);
-      if (target) {
-        const header = document.querySelector('.site-header');
-        const headerHeight = header ? header.getBoundingClientRect().height : 78;
-        const top = target.getBoundingClientRect().top + window.scrollY - (Math.max(headerHeight, 68) + 24);
-        window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
-      }
-      if (window.history?.replaceState) {
-        window.history.replaceState(null, '', `#${id}`);
-      }
-    } else {
-      route(`/services#${id}`);
-    }
+    route(`/services/${id}`);
   };
 
   const navItems = ['Home', 'Services', 'Why GlowBiz', 'Insights', 'Contact'];
@@ -254,13 +241,6 @@ function Header({ onOpen }) {
 
                       {mobileServicesOpen && (
                         <div className="pl-4 pr-2 pb-2 space-y-1">
-                          <button
-                            type="button"
-                            onClick={() => navigate('Services')}
-                            className="w-full text-left py-2 px-4 rounded-xl text-sm font-semibold text-royal hover:bg-sky-50 transition-colors"
-                          >
-                            All Services
-                          </button>
                           {expertiseServices.map(service => (
                             <button
                               key={service.id}
@@ -438,7 +418,7 @@ function Footer({ onOpen }) {
           <div className="footer-col">
             <h4 className="footer-title text-navy font-bold text-xs sm:text-sm tracking-wider uppercase mb-2.5 sm:mb-3.5">Core Services</h4>
             <ul className="footer-links space-y-1.5 sm:space-y-2 text-xs sm:text-sm text-slate-600">
-              <li><Link to="/services/business-structuring" className="hover:text-royal transition">UAE Business Setup</Link></li>
+              <li><Link to="/services/business-structuring" className="hover:text-royal transition">UAE Business Setup & Structuring</Link></li>
               <li><Link to="/services/investment-real-estate" className="hover:text-royal transition">Investment & Real Estate</Link></li>
               <li><Link to="/services/banking-financial-structuring" className="hover:text-royal transition">Banking & Financial Structuring</Link></li>
               <li><Link to="/services/golden-visa-residency" className="hover:text-royal transition">Golden Visa & Residency</Link></li>
@@ -493,7 +473,7 @@ function DetailDialog({ page, onClose, onOpen }) {
   const detail = details[page];
   return <dialog ref={ref} onCancel={onClose} onClick={e => {if(e.target === ref.current) onClose();}} aria-labelledby="dialog-title" className="detail-dialog">
     <button className="dialog-close" onClick={onClose} aria-label="Close dialog"><X size={22} /></button>
-    {page === 'Consultation' ? <><p className="dialog-eyebrow">LET’S TALK ABOUT YOUR NEXT CHAPTER</p><h2 id="dialog-title">Begin a conversation.</h2><p className="dialog-description">Prepare your consultation inquiry. Download a copy to share with your GlowBiz advisor; this form does not send a request or book an appointment.</p><form onSubmit={prepareInquiry} className="inquiry-form"><label>Full name<input autoComplete="name" name="name" required placeholder="Your name" /></label><label>Email address<input autoComplete="email" name="email" type="email" required placeholder="you@company.com" /></label><label>Area of interest<select name="interest"><option>UAE Business Setup</option><option>Banking & Financial Structuring</option><option>Investment & Real Estate</option><option>Golden Visa & Residency</option><option>Family Protection & Succession Advisory</option></select></label><label>How can we help?<textarea name="message" rows="3" placeholder="Tell us a little about your goals" required /></label><button className="button button-primary" type="submit">Prepare inquiry<Download size={18} /></button>{downloaded && <p role="status" className="form-status">Your inquiry is ready. Save and share it with your advisor. No request has been sent.</p>}</form></> : detail && <><p className="dialog-eyebrow">{detail.eyebrow}</p><h2 id="dialog-title">{detail.title}</h2><p className="dialog-description">{detail.text}</p>{detail.items && <ul className="detail-list">{detail.items.map(item => <li key={item}>{item}<ArrowRight size={18} aria-hidden="true" /></li>)}</ul>}<Button onClick={() => onOpen('Consultation')}>Book Consultation</Button></>}
+    {page === 'Consultation' ? <><p className="dialog-eyebrow">LET’S TALK ABOUT YOUR NEXT CHAPTER</p><h2 id="dialog-title">Begin a conversation.</h2><p className="dialog-description">Prepare your consultation inquiry. Download a copy to share with your GlowBiz advisor; this form does not send a request or book an appointment.</p><form onSubmit={prepareInquiry} className="inquiry-form"><label>Full name<input autoComplete="name" name="name" required placeholder="Your name" /></label><label>Email address<input autoComplete="email" name="email" type="email" required placeholder="you@company.com" /></label><label>Area of interest<select name="interest"><option>UAE Business Setup &amp; Structuring</option><option>Banking & Financial Structuring</option><option>Investment & Real Estate</option><option>Golden Visa & Residency</option><option>Family Protection & Succession Advisory</option></select></label><label>How can we help?<textarea name="message" rows="3" placeholder="Tell us a little about your goals" required /></label><button className="button button-primary" type="submit">Prepare inquiry<Download size={18} /></button>{downloaded && <p role="status" className="form-status">Your inquiry is ready. Save and share it with your advisor. No request has been sent.</p>}</form></> : detail && <><p className="dialog-eyebrow">{detail.eyebrow}</p><h2 id="dialog-title">{detail.title}</h2><p className="dialog-description">{detail.text}</p>{detail.items && <ul className="detail-list">{detail.items.map(item => <li key={item}>{item}<ArrowRight size={18} aria-hidden="true" /></li>)}</ul>}<Button onClick={() => onOpen('Consultation')}>Book Consultation</Button></>}
   </dialog>;
 }
 
@@ -535,7 +515,7 @@ function App() {
     } else if (detailPages.some(data => location.pathname === `/services/${data.id}`)) {
       document.title = `${detailPages.find(data => location.pathname === `/services/${data.id}`).label} \u2014 GlowBiz Solutions`;
     } else if (location.pathname === '/services/business-structuring') {
-      document.title = 'Business Structuring — GlowBiz Solutions';
+      document.title = 'UAE Business Setup & Structuring — GlowBiz Solutions';
     } else if (location.pathname.startsWith('/services')) {
       document.title = 'Our Services — GlowBiz Solutions';
     } else {
@@ -547,7 +527,7 @@ function App() {
       <a className="skip-link" href="#main-content">Skip to content</a>
       <Header onOpen={onOpen} />
       <Routes>
-        <Route path="/" element={<main id="main-content"><Hero onOpen={onOpen} /><ServicesSection /><ProcessSection /><CtaSection onOpen={onOpen} /></main>} />
+        <Route path="/" element={<main id="main-content"><Hero onOpen={onOpen} /><ServicesSection /><ProcessSection /><FeaturedArticlesSection /><CtaSection onOpen={onOpen} /></main>} />
         <Route path="/services" element={<main id="main-content"><ServicesHero /><ExpertiseSection /><CtaSection onOpen={onOpen} {...servicesCta} /></main>} />
         <Route path="/why-glowbiz" element={<main id="main-content"><WhyGlowBizPage onConsultation={() => onOpen('Consultation')} /><CtaSection onOpen={onOpen} {...whyGlowbizCta} /></main>} />
         <Route path="/insights" element={<main id="main-content"><InsightsPage onConsultation={() => onOpen('Consultation')} /><CtaSection onOpen={onOpen} {...servicesCta} /></main>} />

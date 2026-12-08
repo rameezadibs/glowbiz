@@ -83,9 +83,7 @@ function Faqs() {
     <section className="bs-faq-section" aria-labelledby="bs-faq-heading">
       <div className="bs-faq-container bs-shell">
         <header className="bs-faq-header">
-          <Eyebrow>YOUR QUESTIONS, CONSIDERED</Eyebrow>
           <h2 id="bs-faq-heading">FAQs</h2>
-          <p className="bs-faq-subtitle">Clear guidance on mainland, free zone, and offshore setups to help you make informed decisions.</p>
         </header>
         <div className="bs-faq-grid">
           <div className="bs-faq-column">
@@ -109,7 +107,7 @@ export default function BusinessStructuringPage() {
   return <main id="main-content" className="business-structuring-page">
     <section className="bs-hero" aria-labelledby="bs-heading">
       <div className="bs-hero-content"><Link to="/services" className="bs-back"><ArrowLeft size={16} aria-hidden="true" />All services</Link>
-        <h1 id="bs-heading" className="bs-hero-title">Business Structuring</h1>
+        <h1 id="bs-heading" className="bs-hero-title">UAE Business Setup &amp; Structuring</h1>
         <p className="bs-hero-subtitle">Build the Right Structure <em>From the Beginning.</em></p>
         <div className="bs-introduction"><p>Choosing the right business structure in the UAE is one of the most important early decisions. The structure you select affects ownership, market access, licensing, residency options, banking readiness, and long-term flexibility.</p><p>GlowBiz helps clients assess mainland, free zone, and offshore structures based on your actual objectives—not just what is easiest to sell.</p></div>
         <div className="bs-help"><h2>What GlowBiz Helps With</h2><ul>{helpPoints.map(point => <li key={point}><span className="bs-check"><Check size={13} strokeWidth={1.7} aria-hidden="true" /></span><span>{point}</span></li>)}</ul></div>

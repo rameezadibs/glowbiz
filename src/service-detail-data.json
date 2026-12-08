@@ -2,7 +2,7 @@
   {
     "id": "banking",
     "kind": "banking",
-    "label": "Banking",
+    "label": "Banking & Financial Structuring",
     "number": "02",
     "heading": "Prepare for UAE Banking with Greater Clarity.",
     "intro": [
@@ -109,7 +109,7 @@
         ]
       },
       {
-        "question": "What are the main Golden Visa routes (2026)?",
+        "question": "What are the main Golden Visa routes?",
         "answer": [
           "• Property Investor (AED 2M+)",
           "• High Salary Professional (AED 30K/month)",
@@ -267,7 +267,7 @@
   {
     "id": "family-protection-succession",
     "kind": "family",
-    "label": "Family Protection & Succession",
+    "label": "Family Protection & Succession Advisory",
     "number": "05",
     "heading": "Protect What You Build. Plan What Comes Next.",
     "intro": [
